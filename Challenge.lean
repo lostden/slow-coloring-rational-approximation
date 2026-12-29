@@ -102,12 +102,11 @@ def lowerC (K : ℕ) := 2^72 * K^3
 def Exponential (x : ℝ) (A : ℕ) : Prop :=
   ∃ h : ℕ, ∀ p q : ℕ, 0 < q → 1 ≤ |x-(p:ℝ)/q| * side (A*q+h)
 
-def denSeq : ℕ → ℕ
-  | 0 => 2
-  | n+1 => denSeq n * side ((denSeq n)^2)
-def numSeq : ℕ → ℕ
-  | 0 => 2
-  | n+1 => numSeq n * side ((denSeq n)^2) + 1
+noncomputable def denSeq : ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ) 2 (fun _ d => d * side (d^2))
+
+noncomputable def numSeq : ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ) 2 (fun n a => a * side ((denSeq n)^2) + 1)
 
 noncomputable def approxSeq (n : ℕ) := slope (numSeq n) (denSeq n)
 

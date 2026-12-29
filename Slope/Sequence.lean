@@ -8,22 +8,24 @@ namespace Slope
 open Finset
 variable {r s a b n m k j i t l u v z p q Q h A K L M N : ℕ} {x y w d : ℝ}
 
-def denSeq : ℕ → ℕ
-  | 0 => 2
-  | n+1 => denSeq n * side ((denSeq n)^2)
-def numSeq : ℕ → ℕ
-  | 0 => 2
-  | n+1 => numSeq n * side ((denSeq n)^2) + 1
+noncomputable def denSeq : ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ) 2 (fun _ d => d * side (d^2))
+
+noncomputable def numSeq : ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ) 2 (fun n a => a * side ((denSeq n)^2) + 1)
 
 noncomputable def approxSeq (n : ℕ) := slope (numSeq n) (denSeq n)
 noncomputable def upperSeq (n : ℕ) := approxSeq n + 2/denSeq n
 noncomputable def exceptional := sSup (Set.range approxSeq)
 
+lemma den_next (n : ℕ) : denSeq (n+1) = denSeq n * side ((denSeq n)^2) := rfl
+lemma num_next (n : ℕ) : numSeq (n+1) = numSeq n * side ((denSeq n)^2) + 1 := rfl
+
 lemma den_size (n : ℕ) : n+2 ≤ denSeq n := by
   induction n with
   | zero => exact le_rfl
   | succ n ih =>
-    rw [denSeq]
+    rw [den_next]
     have hi := lower_side (denSeq n ^ 2)
     have h := Nat.mul_le_mul_left (denSeq n) (show 2 ≤ side (denSeq n ^ 2) by nlinarith)
     omega
@@ -31,14 +33,14 @@ lemma den_size (n : ℕ) : n+2 ≤ denSeq n := by
 lemma den_grows (n : ℕ) : 2*denSeq n ≤ denSeq (n+1) := by
   have h := den_size n
   have hi := lower_side (denSeq n ^ 2)
-  rw [denSeq,mul_comm 2]
+  rw [den_next,mul_comm 2]
   exact Nat.mul_le_mul_left _ (by nlinarith)
 
 lemma approx_next (n : ℕ) : approxSeq (n+1) = approxSeq n + 1/denSeq (n+1) := by
   have u : 0 < denSeq n := by have := den_size n; omega
   have v := side_pos (denSeq n ^ 2)
   unfold approxSeq slope
-  rw [denSeq,numSeq]
+  rw [den_next,num_next]
   push_cast
   field_simp
 

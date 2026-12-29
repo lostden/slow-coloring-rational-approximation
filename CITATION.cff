@@ -6,7 +6,7 @@ authors:
   - family-names: "Agarwal"
     given-names: "Manas"
     orcid: "https://orcid.org/0009-0008-1841-3619"
-version: "1.0.0"
+version: "1.0.1"
 repository-code: "https://github.com/lostden/slow-coloring-rational-approximation"
 license: "Apache-2.0"
 abstract: "A Diophantine classification of the second-order term for complete bipartite slow coloring at fixed aspect ratio. Paper and Lean 4 proofs."

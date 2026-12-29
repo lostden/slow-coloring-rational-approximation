@@ -32,7 +32,7 @@ theorem special_irrational : Irrational exceptional := by
   have k : 3*q < side (denSeq n ^ 2) := by unfold n at *; nlinarith
   have r : 0 < denSeq n := by omega
   have d := special_distance n
-  rw [denSeq,Nat.cast_mul] at d
+  rw [den_next,Nat.cast_mul] at d
   have z : |exceptional - approxSeq n| * (q * (denSeq n:ℝ)) < 1 := by
     have a : 3*(q:ℝ) < side (denSeq n ^ 2) := by exact_mod_cast k
     have g : (0:ℝ) < side (denSeq n ^ 2) := by exact_mod_cast side_pos _
@@ -54,7 +54,7 @@ theorem special_no (A : ℕ) : ¬Exponential exceptional A := by
   have m : (side (A*denSeq n+h):ℝ) ≤ side (denSeq n ^ 2) := by exact_mod_cast side_mono b
   have w := u.trans (mul_le_mul_of_nonneg_left m (abs_nonneg _))
   have d := special_distance n
-  rw [denSeq,Nat.cast_mul] at d
+  rw [den_next,Nat.cast_mul] at d
   linarith [mul_le_mul_of_nonneg_left w (Nat.cast_nonneg (denSeq n)),
     show (3:ℝ) < denSeq n by exact_mod_cast l]
 

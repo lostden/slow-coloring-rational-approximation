@@ -45,6 +45,10 @@ Lean 4.35.0 and Mathlib are pinned. [Slope.lean](Slope.lean) prints the axioms o
 | Sample forced by a good rational approximation | [Results](Slope/Results.lean) | Slope.lower_sample |
 | The explicit exceptional slope | [Results](Slope/Results.lean) | Slope.exceptional_example |
 
+## Version 1.0.1
+
+The paper and all fourteen theorem statements are unchanged from version 1.0.0. The two integer sequences defining the exceptional slope now use explicit natural number recursion. This avoids a mismatch in a compiler-generated helper reported by Comparator in [the first preflight](https://github.com/lostden/slow-coloring-rational-approximation/actions/runs/52596167989). The resulting equations hold by reflexivity. The PDF still links to the original release.
+
 ## Reproducing the figure
 
 Each C99 program computes an entire table up to part sizes 6,400 and 25,600, and prints the final row beginning at the diagonal. Each uses about 313 MiB and may take several minutes. The programs search in opposite directions through the possible moves. The second also uses doubling and bisection for the score.
