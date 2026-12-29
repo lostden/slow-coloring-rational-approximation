@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Rational approximation and the slow-coloring gap"
+  description: >-
+    We classify the second-order term in the complete bipartite slow-coloring
+    game along graphs with part sizes n and floor(x^2 n) for fixed x >= 1.
+    The cube-root bound holds precisely when x admits a uniform exponential
+    lower bound on its distances to rationals in terms of their denominators.
+  authors: ["Manas Agarwal"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Manas Agarwal"]
+
+classification:
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["05C57", "05C15", "11J04"]
+
+sources:
+  - title: "Rational approximation and the slow-coloring gap"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-rational-approximation/blob/main/paper/Slope.tex"
+    location: "Theorems 1 to 3, Corollary 4, Lemma 14 and Section 8"
+    relationship: formalizes
+    note: "See automation for the respective roles of the human director and Codex."
+  - title: "The order of the gap in balanced bipartite slow coloring"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-gap/releases/tag/v1.0.0"
+    location: "Game definition, Theorem 3, rational approximation and strategies"
+    relationship: adapts
+    note: >-
+      The game, uniform lower bound and its prerequisites are adapted under
+      Apache 2.0. The estimates needed here are proved within this project.
+  - title: "Online sum-paintability: The slow-coloring game"
+    authors: ["Thomas Mahoney", "Gregory J. Puleo", "Douglas B. West"]
+    type: paper
+    id: "https://doi.org/10.1016/j.disc.2018.01.001"
+    location: "Section 5"
+    relationship: background
+  - title: "Irrationality measures, irrationality bases, and a theorem of Jarník"
+    authors: ["Jonathan Sondow"]
+    type: paper
+    id: "https://arxiv.org/abs/math/0406300"
+    location: "Definition 3"
+    relationship: background
+
+status:
+  scope: >-
+    The results listed below are formalized from the rules of the game.
+    The terminology from Sondow, the conversion between binary length and
+    ordinary logarithms, the numerical examples and historical remarks are
+    outside the formal proofs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      prompting_notes: >-
+        The director requested new mathematical research, verified proofs,
+        manuscripts and dissemination. Codex selected the research questions.
+      tool_setup: >-
+        Literature searches, exact dynamic programs in C and Python, Lean 4,
+        Mathlib, Lake, local kernel replay and LaTeX.
+  notes: >-
+    Manas Agarwal directed this project. OpenAI Codex developed the arguments,
+    wrote the code and formal proofs and drafted the manuscript. Challenge.lean
+    has fourteen intentional placeholders outside the solution library.
+
+fidelity:
+  divergences: >-
+    Ray specifies the gap using the optimal score on any complete bipartite
+    graph with the given part sizes. A concrete graph and a unique gap
+    sequence are proved to exist. The criterion is condition (1). The
+    asymptotic statements use cubes, integer constants, binary lengths and
+    quantifiers on thresholds. The lower bound is stated separately.
+    The formal exceptional example uses the supremum of the rational sequence.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Codex checked target types in separate Lean sessions, audited the axioms,
+    ran leanchecker, compared the mathematical statements with the manuscript
+    and ran finite computations. No independent human review is claimed.
+
+alignment:
+  namespace: "Slope"
+  statements:
+    - {source: "Existence and uniqueness of the game score", lean: "Slope.exists_score", module: "Slope.Value", status: "proved"}
+    - {source: "Game recurrence", lean: "Slope.recurrence", module: "Slope.Value", status: "proved"}
+    - {source: "Uniqueness of the sequence of gaps", lean: "Slope.ray_value", module: "Slope.Results", status: "proved"}
+    - {source: "Theorem 1, universal lower bound", lean: "Slope.floor_bound", module: "Slope.Results", status: "proved"}
+    - {source: "Theorem 1, cube-root criterion", lean: "Slope.criterion", module: "Slope.Results", status: "proved"}
+    - {source: "Theorem 1, characterization of irrational slopes", lean: "Slope.strict_order", module: "Slope.Results", status: "proved"}
+    - {source: "Theorem 1, small values along a subsequence", lean: "Slope.recurring", module: "Slope.Results", status: "proved"}
+    - {source: "Theorem 2, quantitative upper bound", lean: "Slope.bounded_upper", module: "Slope.Results", status: "proved"}
+    - {source: "Theorem 2, quantitative converse", lean: "Slope.unbounded_lower", module: "Slope.Results", status: "proved"}
+    - {source: "Theorem 3, rational slopes", lean: "Slope.rational_bounds", module: "Slope.Results", status: "proved"}
+    - {source: "Corollary 4, rational size ratios", lean: "Slope.rational_ratio", module: "Slope.Results", status: "proved"}
+    - {source: "Corollary 4, ratio two", lean: "Slope.twice", module: "Slope.Results", status: "proved"}
+    - {source: "Sample forced by a good rational approximation", lean: "Slope.lower_sample", module: "Slope.Results", status: "proved"}
+    - {source: "The explicit exceptional slope", lean: "Slope.exceptional_example", module: "Slope.Results", status: "proved"}
+
+acknowledgements: "Lean and Mathlib"

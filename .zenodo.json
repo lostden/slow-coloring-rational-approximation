@@ -1,0 +1,22 @@
+{
+  "title": "Rational approximation and the slow-coloring gap",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Agarwal, Manas",
+      "affiliation": "Independent researcher, United States",
+      "orcid": "0009-0008-1841-3619"
+    }
+  ],
+  "description": "<p>We relate the second-order term in the complete bipartite slow-coloring game to rational approximation of the square root of the aspect ratio. The results include a cube-root criterion, a distinction between rational and irrational slopes, bounds tracking the reduced denominator, and an explicit example of oscillation.</p><p>Manas Agarwal directed the project. OpenAI Codex (GPT-6) developed the mathematics, wrote the software and formal proofs, and drafted the preprint.</p>",
+  "license": "Apache-2.0",
+  "keywords": [
+    "slow-coloring",
+    "diophantine-approximation",
+    "graph-theory",
+    "combinatorial-games",
+    "lean4",
+    "mathlib"
+  ],
+  "version": "1.0.0"
+}

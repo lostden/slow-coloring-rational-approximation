@@ -1,0 +1,906 @@
+% XeLaTeX with Times New Roman, or pdfLaTeX.
+\documentclass[12pt,reqno,a4paper]{amsart}
+\usepackage{amsmath,amssymb,iftex,booktabs,pict2e}
+\usepackage[a4paper,textwidth=155mm,textheight=238mm,centering]{geometry}
+\ifXeTeX
+  \usepackage[no-math]{fontspec}
+  \IfFontExistsTF{Times New Roman}{
+    \setmainfont{Times New Roman}[SmallCapsFont={Times New Roman Bold}]}{}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Rational approximation and the slow-coloring gap},
+ pdfauthor={Manas Agarwal (project director)},pdfsubject={Graph coloring games}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\len}{\ell}
+\newcommand{\score}{\sigma}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cond}{\mathcal E}
+\begin{document}
+\title[Rational approximation and slow coloring]{Rational approximation and\\the slow-coloring gap}
+\author[Manas Agarwal]{Manas Agarwal\quad\textnormal{(project director)}}
+\address{Independent researcher, United States}
+\email{2manasagarwal@gmail.com}
+\date{29 December 2026}
+\subjclass[2020]{Primary 05C57, Secondary 05C15, 11J04}
+\keywords{slow coloring, sum-color cost, complete bipartite graph, rational approximation}
+\thanks{Manas Agarwal directed this project. OpenAI Codex developed the proofs,
+wrote the Lean formalization and drafted the paper. Details are given in the final section.}
+
+
+\begin{abstract}
+The slow-coloring score of $K_{r,s}$ is at most $r+s+2\sqrt{rs}$.
+Fix $x\ge1$ and take $r=n$, $s=\lfloor x^2n\rfloor$. We prove that
+the gap has order $n^{1/3}$ exactly when $x$ is irrational with finite
+irrationality base. For every irrational $x$ it is
+$o((n\log^2 n)^{1/3})$, and it returns to the cube-root scale
+infinitely often. We give an explicit irrational for which the
+normalized gap is unbounded. For reduced rational $x=p/q$ the gap
+has order $(n\log^2 n/q^2)^{1/3}$, with comparison constants uniform
+on bounded slope intervals and a starting point allowed to depend on
+$p$ and $q$. The proofs are formalized in Lean.
+\end{abstract}
+\maketitle
+
+\section{Two different orders of growth}
+
+The complete bipartite graphs $K_{n,n}$ and $K_{n,2n}$ have different
+second-order terms in the slow-coloring game. Write $\score(G)$ for
+the score under optimal play. We will show that
+\begin{align*}
+ 4n-\score(K_{n,n})&=\Theta((n\log^2 n)^{1/3}),\\
+ (3+2\sqrt2)n-\score(K_{n,2n})&=\Theta(n^{1/3}).
+\end{align*}
+The first estimate was proved in~\cite{Gap}. To understand why the
+second estimate is smaller, one must approximate $\sqrt2$ by the
+ratio of two positive integers. They are the sizes of Lister's marks
+on the two parts.
+
+In each round Lister marks a nonempty set of uncolored vertices and
+earns one point per mark. Painter gives a new color to a nonempty
+independent subset of the mark. The game ends when every vertex
+has a color. Lister maximizes the total, also called the sum-color
+cost, and Painter minimizes it.
+
+Mahoney, Puleo and West~\cite[Section~5]{MPW} proved the upper bound
+$r+s+2\sqrt{rs}$ for $\score(K_{r,s})$ and reported a lower bound of
+Hehui Wu that gives the same leading term for comparable part sizes.
+Define the excess $F$ and gap $\Delta$ by
+\[
+ F(r,s)=\score(K_{r,s})-r-s,\qquad
+ T(r,s)=2\sqrt{rs},\qquad
+ \Delta(r,s)=T(r,s)-F(r,s).
+\]
+The companion paper~\cite{Gap} gives the order of the gap on the
+diagonal and on $(q^2n,p^2n)$ for fixed positive $p,q$. It also
+bounds the gap below by $2^{-13}s^{1/3}$ for $1\le r\le s$ and
+above by $O((s\log^2 s)^{1/3})$ when the parts are comparable.
+It leaves open which fixed ratios require the logarithmic factor.
+
+For a real number $x\ge1$, called the slope, put
+\[
+ D_x(n)=\Delta(n,\floor{x^2 n}),\qquad
+ \ell(n)=1+\floor{\log_2 n}\quad(n\ge1).
+\]
+For an integer $A\ge1$ let $\cond_A(x)$ be the condition that
+for some integer $h\ge0$,
+\begin{equation}\label{exp}
+ \abs{x-p/q}\ge 2^{-Aq-h}
+ \qquad(p\ge0,\ q\ge1\text{ integers}).
+\end{equation}
+
+\begin{theorem}\label{class}
+For every real $x\ge1$ and every integer $n\ge1$,
+$D_x(n)\ge 2^{-13}n^{1/3}$. Moreover,
+\begin{enumerate}
+\item $D_x(n)=\Theta_x(n^{1/3})$ if and only if $\cond_A(x)$
+holds for some positive integer $A$.
+\item $D_x(n)=o((n\log^2 n)^{1/3})$ if and only if $x$ is irrational.
+\item For every irrational $x\in[1,K]$, where $K$ is an integer,
+there are arbitrarily large $n$ with $D_x(n)^3\le 2^{87}K^8 n$.
+\end{enumerate}
+\end{theorem}
+
+For an irrational $x$, condition~\eqref{exp} for some $A$ is
+equivalent to finiteness of Sondow's irrationality
+base~\cite[Definition~3]{Sondow}. Indeed, a finite base gives
+the lower bound $B^{-q}$ for every sufficiently large $q$ once
+$B$ exceeds the base. Take $2^A\ge B$ and use $h$ to cover the
+finitely many smaller denominators. Conversely,~\eqref{exp} implies
+the required strict lower bound for every $B>2^A$ and large $q$.
+Rational numbers fail~\eqref{exp} by equality. The last section
+gives an explicit irrational that fails it for every $A$.
+
+The following estimates quantify the criterion. Set
+\[
+ C_K=2^{87}K^8,\qquad c_K=2^{72}K^3.
+\]
+\begin{theorem}\label{quant}
+Let $1\le x\le K$ and let $K,A$ be positive integers.
+\begin{enumerate}
+\item If $\cond_A(x)$ holds then, for all sufficiently large $n$,
+$D_x(n)^3\le16C_K A^2 n$.
+\item If $x+1\le K\le A$ and $\cond_{40A}(x)$ fails, then
+$D_x(n)^3\ge A^2 n/c_K$ for arbitrarily large $n$.
+\end{enumerate}
+\end{theorem}
+Thus the size of the excursions above the cube-root scale can also
+be read from rational approximations.
+
+\begin{theorem}\label{rational}
+Suppose $1\le p/q\le K$, with $p,q,K$ positive integers and
+$\gcd(p,q)=1$. For all sufficiently large $n$,
+\[
+ \frac{n\ell(n)^2}{2^{83}K^3}\le q^2 D_{p/q}(n)^3
+                \le 9C_K n\ell(n)^2 .
+\]
+The starting point may depend on $p,q,K$.
+\end{theorem}
+
+\begin{corollary}\label{ratio}
+If $x^2$ is rational and $x$ is irrational then
+$D_x(n)=\Theta_x(n^{1/3})$. In particular this holds for $x=\sqrt2$.
+\end{corollary}
+\begin{proof}
+Write $x^2=u/v$ with $u,v$ positive integers. If
+$|x-p/q|<1$ and $K\ge x+1$, then
+\[
+ 1\le|u q^2-v p^2|=v q^2 |x-p/q|(x+p/q)\le 2vKq^2 |x-p/q|.
+\]
+This implies $\cond_2(x)$ since $q\le2^q$. Apply Theorem~\ref{class}.
+\end{proof}
+
+\subsection*{How the proof works}
+At a rational slope we can rescale the two mark sizes into integers. Painter uses this integer
+step to force an extra loss when a good rational approximation
+is available. Lister faces a different difficulty. The least
+denominator giving an accurate mark can change abruptly from one
+slope to the next. We count large denominators near $x$, then
+perturb a quadratic function by a sum of short kernels. This lets
+Lister accommodate a large mark at one slope without paying for
+it throughout the interval. We begin with Lister's argument.
+
+\section{Marks near the prescribed slope}
+
+The excess $F$ is nondecreasing in each argument. Lister can play
+on a smaller graph first, leaving every extra vertex to be charged
+at least once. An optimal reply can therefore take the entire
+marked set on one side. By induction on $r+s$, marks meeting only one side can be
+omitted. Indeed, after such a reply the excess is the value at a
+smaller position, where any optimal two-sided mark works at least
+as well at the original position by monotonicity. An excess of
+zero is covered by any two-sided mark. Thus $F$
+vanishes on the axes, and for $r,s\ge1$,
+\begin{equation}\label{rec}
+ F(r,s)=\max_{\substack{1\le a\le r\\1\le b\le s}}
+    \min\{b+F(r-a,s),\,a+F(r,s-b)\}.
+\end{equation}
+Here $a,b$ are Lister's two mark sizes. A lower bound on $F$ must
+survive both replies to some mark. For an upper bound we need only
+one good reply to each mark.
+
+We use a simple consequence of Wu's bound~\cite[Theorem~5.4]{MPW}.
+If $a(a+1)\le2r$ and $b(b+1)\le2s$, then $F(r,s)\ge ab$.
+Indeed a mark of sizes $a,b$ when both are positive reduces the
+claim to the two pairs $a-1,b$ and $a,b-1$ by~\eqref{rec}.
+Choosing $a=\max\{0,\floor{\sqrt{2r}}-1\}$ and similarly for $b$
+gives
+\begin{equation}\label{wu}
+ 0\le T(r,s)-F(r,s)\le2(\sqrt{2r}+\sqrt{2s}).
+\end{equation}
+
+Fix $1\le x\le K$ and integers $A\ge1$, $j\ge8$. The four scales
+for Lister are
+\[
+ t=2^j,\quad L=t^2,\quad M=L^2,\quad
+ N=2^{32}K^3 A L^3.
+\]
+Write $P=N/M$. At this scale we assume
+\begin{equation}\label{space}
+ \abs{x-p/q}\le32K/t\quad\Longrightarrow\quad 2j\le qA
+ \qquad(p\ge0,\ q\ge1\text{ integers}).
+\end{equation}
+We use only indices in
+\[
+ S=\{i\in\mathbb Z: 0\le i\le2KM,\quad |i-xM|\le8xM/t\}.
+\]
+In particular $i\ge M/2$ for $i\in S$.
+
+For $i\in S$ let $a_i$ be the smallest positive integer $a$ for which
+some integer $b$ satisfies
+\begin{equation}\label{fit}
+ (i-4)a\le Mb\le(i-2)a.
+\end{equation}
+Choose one such $b_i$. We have $a_i\le M$ by taking $a=M$ as a
+candidate, and $1\le b_i\le2K a_i$.
+The following refinement of the counting argument in~\cite{Gap}
+retains the denominator of the last group of indices. This is
+where condition~\eqref{space} enters.
+
+\begin{lemma}\label{mass}
+For every real interval of length at most $5L$,
+the sum of $a_i$ over its indices in $S$ is at most $64AM$.
+\end{lemma}
+\begin{proof}
+Let $I\subseteq S$ lie in a half-open interval of integer endpoints
+of length $d\le6L$. This covers the intervals in the statement.
+Set $h=2j$, so $2^h=L$. For an integer $Q\ge2L$, let $R_Q$ be
+the number of indices in $I$ for which $a_i>Q$. We show that
+\begin{equation}\label{count}
+ R_Q\le \frac{6Md}{Q^2}+\frac{3MA}{hQ}.
+\end{equation}
+
+For each index counted by $R_Q$, choose a reduced fraction $p/q$,
+$1\le q\le Q$, with
+\[
+ |i-3-Mp/q|\le M/(qQ).
+\]
+Indeed two of the $Q+1$ residues of $k(i-3)$ modulo $M$,
+$0\le k\le Q$, lie in the same one of $Q$ equal half-open intervals.
+Subtract and reduce the fraction. We must have $qQ<M$, since
+otherwise $q$ satisfies~\eqref{fit}. Also $|i-Mp/q|\le3+M/Q\le2L$.
+Thus $|x-p/q|\le8x/t+2/L\le32K/t$, so $qA\ge h$.
+
+If $i<i'$ give the same fraction, then $i'-i\le2M/(qQ)$.
+For distinct fractions with denominators $q,q'$ the separation
+is at least $1/(qq')$, so
+\[
+ i'-i\ge \frac{M}{qq'}\left(1-\frac{q+q'}{Q}\right)
+     \ge\frac{Q}{2q},
+\]
+using $q,q'<M/Q$ and $Q^2\ge4M$.
+Start a group at the first remaining index $i$ and include all
+remaining indices counted by $R_Q$ within $2M/(qQ)$ of it.
+There are at most $1+2M/(qQ)\le3M/(qQ)$ in this group.
+If there is a next group beginning at $i'$, this bound is at most
+$6M(i'-i)/Q^2$. These distances sum to at most $d$.
+For the final group use $3M/(qQ)\le3MA/(hQ)$.
+This proves~\eqref{count}.
+
+Start with $\sum_{i\in I}\min\{a_i,2L\}\le2Ld$. Doubling a cutoff
+$Q$ adds at most $Q R_Q$. For $Q=2L,4L,\ldots,2^h L$ the
+first terms in~\eqref{count}, multiplied by $Q$, sum to at most
+$6Ld$ by the geometric series. The second terms sum to $3MA$.
+The final cutoff exceeds $M$. Thus
+$\sum_{i\in I}a_i\le8Ld+3MA\le64AM$.
+\end{proof}
+
+\section{Perturbing a quadratic}
+
+For $z\ge0$ we want to choose an index $i$ near $z$.
+Rounding $z$ to the nearest integer could move that index by many
+steps after one large mark. We change the cost of choosing $i$
+so that large marks have more room.
+
+For $u\in\mathbb Z$ put $B(u)=(\max\{0,L-|u|\})^2$. For every
+integer $i\ge0$, put
+\begin{align}
+ R_i&=\frac{\displaystyle\sum_{k\in S}a_k
+   \bigl(B(i-k-1)+B(i-k)+B(i-k+1)\bigr)}{2^{16} A L^2},
+    \label{bonus}\\
+ J_i(z)&=(z-i)^2-R_i. \label{loss}
+\end{align}
+The three summands allow an index to move one step in either
+direction. Let an index for $z$ be any minimizer of $J_i(z)$
+over $i\ge0$.
+
+\begin{lemma}\label{cells}
+We have $0\le R_i\le M$. An index $i$ exists for each $z\ge0$ and
+satisfies $J_i(z)\le1$ and $|i-z|\le2L$. If $i\in S$ is an index
+for $z$ and
+\begin{equation}\label{room}
+ 2|z'-z|\le\frac{4L a_i}{2^{16} A L^2},\qquad z'\ge0,
+\end{equation}
+then every index for $z'$ belongs to $\{i-1,i,i+1\}$.
+\end{lemma}
+\begin{proof}
+The nonzero terms in~\eqref{bonus} are supported on $|i-k|\le L$.
+By Lemma~\ref{mass} the numerator is at most $3M\cdot64AM$, proving
+the first assertion. Now $J_i(z)\to\infty$ as $i\to\infty$, and
+$i=\floor z$ gives cost at most one. Any minimizer therefore has
+$(z-i)^2\le M+1$.
+
+Put $d_u=2u+1+R_u-R_{u+1}$, so
+$J_{u+1}(z)-J_u(z)=d_u-2z$. For integers $v$ one has
+\[
+ B(v-1)+B(v+1)-2B(v)\le2-4L[v=0],
+\]
+where brackets denote an indicator. This follows by expanding the
+squares for $|v|<L$ and checking $|v|\ge L$ directly.
+For the second difference of $R$ centered at $u+1$, only indices
+in $[u-L,u+L+2]$ contribute. Each of the three kernels costs at
+most two in that difference, and when $u\le k\le u+2$ one of
+them saves $4L$. Lemma~\ref{mass} gives
+\[
+ d_{u+1}-d_u\ge
+ 1+\frac{4L}{2^{16} A L^2}
+   \sum_{\substack{k\in S\\u\le k\le u+2}}a_k ,
+\]
+since $6\cdot64AM\le2^{16}AL^2$.
+
+If $i$ minimizes at $z$, then $2z\le d_i$ and
+$d_{i-1}\le2z$ when $i>0$. After the change in~\eqref{room}
+we have $2z'<d_{i+1}$ and, when $i\ge2$, $d_{i-2}<2z'$.
+Strict increase of the $d_u$ now gives the conclusion.
+\end{proof}
+
+\section{Lister's strategy}
+
+For $s>0$ put
+\[
+ u=1-x^2 r/s,\quad z=xM(1+4u),\qquad
+ H(r,s)=xr+s/x-2su^2/x.
+\]
+At $s=\floor{x^2r}\ge1$ we have $T(r,s)\le H(r,s)+2$, since
+$xr+s/x\ge T(r,s)$ and $|su|\le1$. Away from this slope we have
+\begin{equation}\label{safe}
+ H(r,s)+su^2/x\le T(r,s).
+\end{equation}
+Indeed $(xr+s/x)^2-T(r,s)^2=(su/x)^2$ and
+$xr+s/x+T(r,s)\ge s/x$.
+
+For each index $i\ge0$ define $v_i=(i-xM)/(4xM)$ and the affine
+function
+\begin{equation}\label{affine}
+ G_i(r,s)=\frac{i-8}{M}r+
+ \left(1-4v_i+2v_i^2-\frac{R_i}{8x^2 M^2}\right)\frac{s}{x}.
+\end{equation}
+The reason for using $z$ is the identity
+\begin{equation}\label{identity}
+ G_i(r,s)=H(r,s)-\frac{8r}{M}+\frac{s}{8x^3M^2}J_i(z).
+\end{equation}
+An index for $z$ minimizes $G_i$ at the current position. For
+$0<s\le N$ and $z\ge0$ such an index satisfies
+\begin{equation}\label{near}
+ G_i\le H+P,\qquad H\le G_i+17P\quad\text{if }r\le2s.
+\end{equation}
+This follows from $-M\le J_i(z)\le1$.
+
+\begin{lemma}\label{moves}
+Assume~\eqref{space} and
+\begin{equation}\label{central}
+ N/64\le s\le N,\qquad |u|\le1/t.
+\end{equation}
+Let $i$ be an index for $z$. Then $i\in S$, and the mark
+$(a,b)=(a_i,b_i)$ is legal. Both children have positive second
+coordinate and nonnegative $z$-coordinate. For their indices $k,k'$
+respectively,
+\begin{align*}
+ G_i(r,s)&\le b+G_k(r-a,s),\\
+ G_i(r,s)&\le a+G_{k'}(r,s-b).
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+We have $xM/2\le z$, $|z-xM|\le4xM/t$ and
+$s/2\le x^2r\le2s$. By Lemma~\ref{cells}, $|i-z|\le2L$.
+Consequently $|i-xM|\le8xM/t$ and $i+1\le2xM$. This proves $i\in S$.
+Since $s\ge64K^2 M$, the inequalities $a\le M$ and $b\le2Ka$
+give $a\le r$ and $2b\le s$.
+
+The change in $z$ is positive for the first reply and negative
+for the second. Their absolute sizes are
+\[
+ \frac{4x^3 M a}{s},\qquad
+ \frac{4x M(x^2 r)b}{s(s-b)}.
+\]
+Both are at most $32K^3 M a/s$. Thus twice either change is at most
+\[
+ \frac{4096 K^3 M a}{N}
+ \le\frac{4L a}{2^{16} A L^2}\le M.
+\]
+Both new coordinates are nonnegative and Lemma~\ref{cells} puts
+$k,k'$ within one step of $i$.
+
+We may replace $G_i(r,s)$ on the left of each desired inequality
+by the larger or equal quantity with the child's index. It remains
+to pay for the change along one affine function. For the first reply,
+$(k-8)a/M\le b$ by~\eqref{fit}. For the second put $v=v_{k'}$.
+We have $v\le1$ and
+\[
+ b\le\frac{k'}M a=x(1+4v)a,\qquad
+ (1+4v)(1-4v+2v^2)=1-14v^2+8v^3\le1.
+\]
+If the coefficient of $s$ in $G_{k'}$ is nonpositive there is
+nothing to pay. Otherwise these inequalities and $R_{k'}\ge0$
+show that its product with $b$ is at most $a$.
+\end{proof}
+
+\begin{lemma}\label{raise}
+Assume~\eqref{space}. If $d\ge0$ and $H(r,s)\le F(r,s)+d$
+for $0<s\le N/64$ and every $r$, then
+\[
+ H(r,s)\le F(r,s)+d+18P\qquad(0<s\le N).
+\]
+\end{lemma}
+\begin{proof}
+For $N/64\le s\le N$ and $|u|\ge1/t$ we already have $H\le F$.
+To see this, note that $H=(s/x)(2-u-2u^2)$, which is nonpositive
+when $r\ge4s$. For $r\le4s$ we have $s\ge128 x^2 t^4$, whence
+\[
+ 2(\sqrt{2r}+\sqrt{2s})\le s/(xt^2)\le su^2/x.
+\]
+Combine~\eqref{wu} with~\eqref{safe}.
+
+For $0<s\le N$, $z\ge0$, and any index $i$ for $z$, we claim
+$G_i(r,s)\le F(r,s)+d+P$. Induct on $r+s$. For $s\le N/64$ or
+$|u|\ge1/t$ the claim follows from the preceding bounds
+and~\eqref{near}. In the remaining case use Lemma~\ref{moves}.
+The induction hypothesis applies at both children, so the two
+inequalities there and~\eqref{rec} give the claim. Finally
+$r\le2s$ in~\eqref{central}. The second inequality of~\eqref{near}
+completes the proof.
+\end{proof}
+
+\section{Consequences for the upper bound on the gap}
+
+Restore subscripts on $N_j$ and $P_j$ when several scales occur,
+keeping $A$ fixed within a single induction. Then
+\[
+ N_j=2^{32}K^3 A\,2^{6j},\qquad
+ P_j=2^{32}K^3 A\,2^{2j},\qquad
+ P_j^3=(2^{32}K^3 A)^2N_j .
+\]
+Suppose~\eqref{space} holds at each index $b<i\le j$ with
+$b\ge8$, using $i$ in place of $j$. Since $H\le3s$ and
+$N_i=64N_{i-1}$, Lemma~\ref{raise} gives
+\[
+ H(r,s)\le F(r,s)+3N_b+24P_j\qquad(0<s\le N_j).
+\]
+Indeed the charges $18P_i$ sum to at most $24P_j$.
+For $j\ge3b$ we have $N_b\le P_j$. At $r=n$,
+$s=\floor{x^2 n}\le N_j$ we conclude that
+\begin{equation}\label{onelevel}
+ D_x(n)\le 32P_j.
+\end{equation}
+
+\begin{lemma}\label{choice}
+Let $b\ge8$ and let $A_j$ be positive integers with $A_{j+1}\le3 A_j$.
+Suppose that for every $j>b$ the condition~\eqref{space} holds
+at all indices $b<i\le j$ with $A=A_j$. For all sufficiently
+large $n$ there exists $j\le\ell(n)$ such that
+\[
+ D_x(n)^3\le C_K A_j^2 n.
+\]
+\end{lemma}
+\begin{proof}
+Take the least $j\ge3b$ with $N_j(A_j)\ge\floor{x^2n}$, writing
+the parameter explicitly. For $n\ge N_{3b}(A_{3b})$, minimality
+and the growth condition give $N_j(A_j)\le192K^2 n$.
+Since $192K^2 2^j\le N_j(A_j)$, we have $j\le\ell(n)$.
+Apply~\eqref{onelevel} with $A_j$ fixed at every step and cube it.
+The constant follows from $32^3\cdot2^{64}\cdot192\le2^{87}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{quant}(1)]
+If~\eqref{exp} holds, use $A_j=4A$. For $4Aq<2i$,
+\[
+ 2^i |x-p/q|\ge 2^{i-Aq-h}> 2^{i/2-h}.
+\]
+This exceeds $32K$ for all sufficiently large $i$. The hypothesis
+of Lemma~\ref{choice} holds, giving the result.
+\end{proof}
+
+\begin{lemma}\label{avoid}
+Let $Q$ be a positive integer. If $x$ has no representation as a
+fraction of positive denominator less than $Q$, then for all sufficiently large $n$,
+\[
+ Q^2D_x(n)^3\le 9C_K n\ell(n)^2 .
+\]
+\end{lemma}
+\begin{proof}
+Choose $b\ge8$ so that $|x-p/q|>32K/2^b$ whenever $1\le q<Q$.
+This is possible by considering the nearest numerator for each $q$.
+Use $A_j=\floor{2j/Q}+1$ in Lemma~\ref{choice}.
+Indeed $A_{j+1}\le3A_j$, and any fraction close enough to enter
+the test at $b<i\le j$ has $q\ge Q$, so $qA_j\ge 2i$.
+Finally $Q A_j\le 2j+Q\le3\ell(n)$ once $\ell(n)\ge Q$.
+\end{proof}
+
+This gives Theorem~\ref{class}(2) for irrational $x$ by taking
+$Q$ arbitrarily large. It also gives the upper bound of
+Theorem~\ref{rational} with $Q=q$.
+
+\begin{proof}[Proof of Theorem~\ref{class}(3)]
+For arbitrarily large integers $b$ there is no fraction with
+$1\le q\le6b$ and $|x-p/q|\le32K/2^b$. Otherwise choose one such
+fraction for every sufficiently large $b$. Consecutive choices
+differ by at most $64K/2^b$. Distinct choices would differ by at
+least $1/(36b(b+1))$. Thus the choices are eventually constant,
+forcing $x$ to be rational.
+
+For each such $b\ge8$, take $A=1$, $j=3b$ and $n=N_j/K^2$,
+an integer. Condition~\eqref{space} holds for $b<i\le j$, and
+$\floor{x^2n}\le N_j$. Cubing~\eqref{onelevel} gives
+$D_x(n)^3\le C_K n$.
+\end{proof}
+
+\section{Painter's strategy at a rational slope}
+
+Here we sharpen the dependence on the denominator in the
+exponential estimate of~\cite{Gap}. Dividing both coordinates by
+$q$ keeps the smaller step multiplier equal to one. The unit
+separation between unequal mark weights is unchanged.
+
+Fix integers $1\le q\le p\le Kq$. Put $c=p/q$ and
+\[
+ X=cpr,\qquad Y=qs,\qquad Z(r,s)=X+Y-pF(r,s).
+\]
+We have $pT(r,s)=2\sqrt{XY}$, so
+$Z\ge(\sqrt X-\sqrt Y)^2$. With $a,b$ marks put
+$A=pa$, $B=qb$. For an optimal mark in~\eqref{rec}, $Z(r,s)$ is
+at least each of
+\begin{equation}\label{replies}
+ Z(r-a,s)+c(A-B),\qquad Z(r,s-b)+(B-A).
+\end{equation}
+The two changes in the coordinates are $X\mapsto X-cA$ and
+$Y\mapsto Y-B$.
+
+Use new scales for this section, starting at $j=1$.
+\begin{equation}\label{newscales}
+ C=2^{30},\qquad L=2^j,\quad N=CjL^3,\quad U=CjL^2,\quad P=CjL.
+\end{equation}
+In particular $U^2=NP$. Put
+\[
+ d=1/(4CL^2),\qquad
+ W(X,Y)=d(X+Y)/256+\exp(d|X-Y|)-1 .
+\]
+Whenever $t=|X-Y|\le U$, write $h=d\exp(dt)$. Then
+\begin{equation}\label{h}
+ e^{dt}\le e^{j/4}\le L,\qquad
+ d\le h\le1/8,\qquad 1024 h^2\le d.
+\end{equation}
+These follow from $e^{1/4}\le2$ and $1024d L^2\le1$.
+
+\begin{lemma}\label{step}
+Suppose $|X-Y|\le U$. If $A,B$ are nonnegative integers and
+$c,e\ge1$ are real numbers, then at least one of
+\[
+ W(X-cA,Y)+c(A-B),\qquad
+ W(X,Y-eB)+e(B-A)
+\]
+is at least $W(X,Y)$.
+\end{lemma}
+\begin{proof}
+By symmetry suppose $A\ge B$. If $X\le Y$, the first reply works
+since increasing the separation by $cA$ increases the exponential
+term by at least $dcA$. Similarly, for $X>Y$ and $A=B$ choose
+the second reply.
+
+Now $X>Y$ and $A-B\ge1$. Write $W_0=W(X,Y)$.
+By convexity of the exponential, the first decrease in the
+exponential term is at most $cAh$, including a step across $X=Y$.
+For the second move use $\exp(w)\ge1+w+w^2/4$ for $w\ge0$,
+obtained by squaring $\exp(w/2)\ge1+w/2$. This gives
+\begin{align*}
+ \frac{W(X-cA,Y)-W_0}{c}&\ge-A(h+d/256),\\
+ \frac{W(X,Y-eB)-W_0}{e}&\ge B(h-d/256)+B^2hd/4 .
+\end{align*}
+If $A-B\ge2hA$, the first reply works. Otherwise
+$1\le A-B<2hA$, whence $B\ge A/2$ and $hA>1/2$. The sum of
+the two normalized changes, including the payments $A-B$ and
+$B-A$, is at least
+\[
+ B^2hd/4-h(A-B)-d(A+B)/256
+ \ \ge\ Ad/32-2h^2A-Ad/128\ \ge\ 0
+\]
+by~\eqref{h}. Thus one reply suffices.
+\end{proof}
+
+\begin{lemma}\label{barrier}
+For $KX,KY\le N$ and $|X-Y|\le U$,
+$Z(r,s)\ge W(X,Y)$.
+\end{lemma}
+\begin{proof}
+In this region $W\le2dN/256+L\le P/16$. On the other hand, when
+$KX,KY\le N$ and $|X-Y|\ge U$,
+\[
+ Z\ge(\sqrt X-\sqrt Y)^2\ge K U^2/(4N)=KP/4.
+\]
+Induct on $r+s$. If $F(r,s)=0$ the result follows from
+$e^{dt}-1\le th$ and~\eqref{h}. Otherwise take an optimal mark.
+If both children remain in the region, use the induction hypothesis
+in~\eqref{replies} and apply Lemma~\ref{step} with $e=1$.
+If either child leaves, average~\eqref{replies} with weights
+$1,c$. The payments cancel and both child values of $Z$
+are nonnegative. The weight of the child outside is at least
+$1/(K+1)$ after normalization. This gives $Z\ge KP/(4(K+1))\ge P/8$.
+\end{proof}
+
+\begin{lemma}\label{matched}
+If $m\ge1$ and
+\begin{equation}\label{match}
+ Kp^2qm\le N\le16 Kp^2qm,
+\end{equation}
+then
+\[
+ q^2m j^2\le 2^{69}K^3 q^2 \Delta(q^2m,p^2m)^3 .
+\]
+\end{lemma}
+\begin{proof}
+Put $r=q^2m$, $s=p^2m$, so $X=Y=p^2qm$ and $Z=p\Delta(r,s)$.
+By Lemma~\ref{barrier},
+\[
+ Kp\Delta(r,s)\ge dN/2048=jL/8192 .
+\]
+Cubing gives $Nj^2\le 2^{69}K^3p^3\Delta(r,s)^3$.
+Substitute the lower bound on $N$ in~\eqref{match} and use $p\le Kq$.
+\end{proof}
+
+\section{Passing to integer part sizes}
+
+For the scales in~\eqref{newscales}, $N\le2^{30+4j}$ and
+$\ell(n)\le35j$ when $1\le n\le N$. The next lemma connects
+a single good rational approximation to a value on the specified
+sequence of integer part sizes.
+
+\begin{lemma}\label{sample}
+Suppose $1\le x\le K-1$, $j\ge\max\{Kq,2^{42}\}$,
+and $|x-p/q|\le2^{-40j}$ for $p\ge0$, $q\ge1$.
+There is an integer $n$ such that
+\begin{equation}\label{force}
+ j\le n,\qquad \ell(n)\le35j,\qquad
+ nj^2\le c_K q^2 D_x(n)^3.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We have $q\le p\le Kq$ since $q 2^{-40j}<1$. Put
+$m=\floor{N/(2Kp^2q)}+1$. Then $m\ge j$ since
+$Kp^2q\le j^3$ and $2j^4\le N$. This also implies~\eqref{match}.
+Write $n=q^2m$, $s=p^2m$. Then $j\le n\le N$, and
+\[
+ |x^2 n-s|\le2K N\,2^{-40j}\le1/2
+\]
+by $K\le j$ and the bound on $N$. Thus
+$s-1\le\floor{x^2n}\le s$. Since $s\ge n$, the fall in $T$ on
+removing one vertex from the second part is at most two.
+Monotonicity of $F$ gives $\Delta(n,s)\le D_x(n)+2$.
+By the universal bound of~\cite{Gap}, $D_x(n)\ge n^{1/3}/8192\ge2$.
+Lemma~\ref{matched} now gives~\eqref{force}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{quant}(2)]
+Given a desired minimum order $m$, failure of $\cond_{40A}(x)$
+with $h=40(m+2^{42})$ gives a fraction with
+$|x-p/q|<2^{-40j}$, where $j=Aq+m+2^{42}$.
+Apply Lemma~\ref{sample} and use $j\ge Aq$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{rational}]
+Given $n$, take $m=\floor{n/q^2}$. For all sufficiently large $n$,
+take the least $j\ge1$ with $Kp^2q(m+1)\le N_j$, using
+the scales~\eqref{newscales}. Consecutive values of $N_j$ have
+ratio at most 16, giving~\eqref{match} with $m+1$ in place of $m$.
+The two part sizes on the ray lie between the corresponding sizes
+at multipliers $m$ and $m+1$. The increase in $T$ between these
+two endpoints is $2pq$. Hence
+\[
+ \Delta(q^2(m+1),p^2(m+1))\le D_{p/q}(n)+2pq\le2D_{p/q}(n)
+\]
+once $n\ge (16384pq)^3$. Also $\ell(n)\le35j$ since $n\le N_j$.
+Use Lemma~\ref{matched} and $35^2\cdot 8\cdot2^{69}\le2^{83}$.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{class}]
+The universal lower bound is~\cite[Theorem~3]{Gap} with
+$s=\floor{x^2n}\ge n$. If~\eqref{exp} holds for some $A$,
+Theorem~\ref{quant}(1) gives the matching cube-root upper bound.
+Otherwise fix $K\ge x+1$ and apply Theorem~\ref{quant}(2) for
+arbitrarily large $A$. This proves the first part.
+The second part follows from Lemma~\ref{avoid} and
+Theorem~\ref{rational}. The third was proved above.
+\end{proof}
+
+\section{An exceptional slope}
+
+We construct an irrational $\xi$ for which $D_\xi(n)/n^{1/3}$ is
+unbounded. Start with $p_0=q_0=2$, and put
+\[
+ q_{i+1}=q_i 2^{q_i^2},\qquad
+ p_{i+1}=p_i 2^{q_i^2}+1,\qquad
+ \xi=\sup_{i\ge0}p_i/q_i.
+\]
+Writing $x_i=p_i/q_i$, we have $x_{i+1}=x_i+1/q_{i+1}$
+and $q_{i+1}\ge2q_i$. Thus $x_i$ strictly increases,
+$x_i+2/q_i$ decreases, and
+\[
+ 1<\xi\le2,\qquad 0<\xi-x_i\le3/q_{i+1}.
+\]
+If $\xi=a/b$ were rational with $b>0$, the left difference
+would be at least $1/(bq_i)$, impossible for large $i$.
+For any fixed $A,h$ we have $Aq_i+h\le q_i^2$ eventually.
+Hence $(\xi-x_i)2^{Aq_i+h}\le3/q_i<1$ eventually.
+This proves failure of $\cond_A(\xi)$ for every $A$.
+
+By Theorem~\ref{class}, the sequence $D_\xi(n)^3/n$ is unbounded
+and has a finite lower limit. Nevertheless $D_\xi(n)^3/(n\ell(n)^2)$
+tends to zero. The theorems do not determine whether
+$D_{\sqrt2}(n)/n^{1/3}$ converges, or what its limit would be.
+
+\subsection*{A numerical comparison}
+Figure~\ref{profile} shows the effect of slope at one fixed order
+of the smaller part. The gap is 79 at $x=1$ and 75 at $x=3/2$.
+At $x=\sqrt2$ the exact score is $37\,233$, giving a gap of
+$12\,800\sqrt2-18\,033$, approximately $68.93$.
+These finite values illustrate the variation in the gap. The
+theorems concern its growth with $n$ at each fixed slope.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(383,148)
+\footnotesize
+\linethickness{0.35pt}
+\put(28,19){\line(1,0){320}}
+\put(28,19){\line(0,1){120}}
+\put(24,19){\line(1,0){4}}\put(20,19){\makebox(0,0)[r]{$60$}}
+\put(24,49){\line(1,0){4}}\put(20,49){\makebox(0,0)[r]{$70$}}
+\put(24,79){\line(1,0){4}}\put(20,79){\makebox(0,0)[r]{$80$}}
+\put(24,109){\line(1,0){4}}\put(20,109){\makebox(0,0)[r]{$90$}}
+\put(24,139){\line(1,0){4}}\put(20,139){\makebox(0,0)[r]{$100$}}
+\put(28,19){\line(0,-1){4}}\put(28,6){\makebox(0,0){$1$}}
+\put(108,19){\line(0,-1){4}}\put(108,6){\makebox(0,0){$5/4$}}
+\put(188,19){\line(0,-1){4}}\put(188,6){\makebox(0,0){$3/2$}}
+\put(268,19){\line(0,-1){4}}\put(268,6){\makebox(0,0){$7/4$}}
+\put(348,19){\line(0,-1){4}}\put(348,6){\makebox(0,0){$2$}}
+\put(46,131){\makebox(0,0)[l]{$D_x(6400)$}}
+\put(364,19){\makebox(0,0){$x$}}
+\linethickness{0.65pt}
+\polyline(28,76)(32,76)(36,70)(40,61)(44,52)(48,43)(52,40)(56,34)(60,34)(64,31)(68,31)(72,31)(76,31)(80,31)(84,31)(88,31)(92,34)(96,34)(100,34)(104,34)(108,37)(112,37)(116,37)(120,37)(124,40)(128,40)(132,43)(136,46)(140,43)(144,43)(148,43)(152,43)(156,46)(160,46)(164,46)(168,49)(172,49)(176,52)(180,58)(184,61)(188,64)(192,64)(196,61)(200,58)(204,55)(208,55)(212,55)(216,58)(220,58)(224,58)(228,58)(232,61)(236,61)(240,64)(244,64)(248,64)(252,64)(256,64)(260,64)(264,67)(268,67)(272,67)(276,67)(280,70)(284,70)(288,70)(292,73)(296,73)(300,76)(304,76)(308,79)(312,82)(316,85)(320,88)(324,94)(328,100)(332,109)(336,115)(340,121)(344,127)(348,127)
+\put(28,76){\circle*{3.8}}
+\put(32,76){\circle*{1.9}}
+\put(36,70){\circle*{1.9}}
+\put(40,61){\circle*{1.9}}
+\put(44,52){\circle*{1.9}}
+\put(48,43){\circle*{1.9}}
+\put(52,40){\circle*{1.9}}
+\put(56,34){\circle*{1.9}}
+\put(60,34){\circle*{1.9}}
+\put(64,31){\circle*{1.9}}
+\put(68,31){\circle*{1.9}}
+\put(72,31){\circle*{1.9}}
+\put(76,31){\circle*{1.9}}
+\put(80,31){\circle*{1.9}}
+\put(84,31){\circle*{1.9}}
+\put(88,31){\circle*{1.9}}
+\put(92,34){\circle*{1.9}}
+\put(96,34){\circle*{1.9}}
+\put(100,34){\circle*{1.9}}
+\put(104,34){\circle*{1.9}}
+\put(108,37){\circle*{3.8}}
+\put(112,37){\circle*{1.9}}
+\put(116,37){\circle*{1.9}}
+\put(120,37){\circle*{1.9}}
+\put(124,40){\circle*{1.9}}
+\put(128,40){\circle*{1.9}}
+\put(132,43){\circle*{1.9}}
+\put(136,46){\circle*{1.9}}
+\put(140,43){\circle*{1.9}}
+\put(144,43){\circle*{1.9}}
+\put(148,43){\circle*{1.9}}
+\put(152,43){\circle*{1.9}}
+\put(156,46){\circle*{1.9}}
+\put(160,46){\circle*{1.9}}
+\put(164,46){\circle*{1.9}}
+\put(168,49){\circle*{1.9}}
+\put(172,49){\circle*{1.9}}
+\put(176,52){\circle*{1.9}}
+\put(180,58){\circle*{1.9}}
+\put(184,61){\circle*{1.9}}
+\put(188,64){\circle*{3.8}}
+\put(192,64){\circle*{1.9}}
+\put(196,61){\circle*{1.9}}
+\put(200,58){\circle*{1.9}}
+\put(204,55){\circle*{1.9}}
+\put(208,55){\circle*{1.9}}
+\put(212,55){\circle*{1.9}}
+\put(216,58){\circle*{1.9}}
+\put(220,58){\circle*{1.9}}
+\put(224,58){\circle*{1.9}}
+\put(228,58){\circle*{1.9}}
+\put(232,61){\circle*{1.9}}
+\put(236,61){\circle*{1.9}}
+\put(240,64){\circle*{1.9}}
+\put(244,64){\circle*{1.9}}
+\put(248,64){\circle*{1.9}}
+\put(252,64){\circle*{1.9}}
+\put(256,64){\circle*{1.9}}
+\put(260,64){\circle*{1.9}}
+\put(264,67){\circle*{1.9}}
+\put(268,67){\circle*{3.8}}
+\put(272,67){\circle*{1.9}}
+\put(276,67){\circle*{1.9}}
+\put(280,70){\circle*{1.9}}
+\put(284,70){\circle*{1.9}}
+\put(288,70){\circle*{1.9}}
+\put(292,73){\circle*{1.9}}
+\put(296,73){\circle*{1.9}}
+\put(300,76){\circle*{1.9}}
+\put(304,76){\circle*{1.9}}
+\put(308,79){\circle*{1.9}}
+\put(312,82){\circle*{1.9}}
+\put(316,85){\circle*{1.9}}
+\put(320,88){\circle*{1.9}}
+\put(324,94){\circle*{1.9}}
+\put(328,100){\circle*{1.9}}
+\put(332,109){\circle*{1.9}}
+\put(336,115){\circle*{1.9}}
+\put(340,121){\circle*{1.9}}
+\put(344,127){\circle*{1.9}}
+\put(348,127){\circle*{3.8}}
+\end{picture}
+\caption{Gaps on $K_{6400,i^2}$ for $80\le i\le160$, plotted at
+the slopes $x=i/80$. Lines join successive samples.}\label{profile}
+\end{figure}
+
+The programs \texttt{profile.c} and \texttt{check.c} compute the
+row $r=6400$, $6400\le s\le25600$, of the recurrence~\eqref{rec}.
+The first tests a proposed excess $k$ by taking the smallest
+possible $b=\max\{1,k-F(r-a,s)\}$ for a given $a$. If the other
+reply fails, every larger $a$ below $k-F(r,s-b)$ fails as well.
+The second program reverses the roles of the two marks and uses
+a doubling search followed by bisection on $k$. Both programs
+produce the same row. The script \texttt{verify.py} checks the
+threshold rule by finding the crossing of the two replies for
+all $1\le r,s\le200$ and enumerating every mark for
+$1\le r,s\le40$. No computed values enter the proofs.
+
+\subsection*{Formal verification}
+The \href{https://github.com/lostden/slow-coloring-rational-approximation/tree/v1.0.0}{project repository}
+contains the paper, data and Lean 4.35.0 proofs with Mathlib.
+In the namespace \texttt{Slope}, the predicate \texttt{Ray}
+specifies the gaps from optimal scores on actual finite graphs.
+The declarations \texttt{exists\_score}, \texttt{recurrence} and
+\texttt{ray\_value} give existence, the game recurrence and
+uniqueness of the gap sequence. All asymptotic estimates are
+expressed by explicit quantifiers on integer thresholds and
+constants, using cubes and binary length.
+
+Theorem~\ref{class} is \texttt{floor\_bound}, \texttt{criterion},
+\texttt{strict\_order} and \texttt{recurring}.
+Theorem~\ref{quant} is \texttt{bounded\_upper} and
+\texttt{unbounded\_lower}. Theorem~\ref{rational} is
+\texttt{rational\_bounds}. Corollary~\ref{ratio} is
+\texttt{rational\_ratio} and \texttt{twice}.
+The other two targets are \texttt{lower\_sample} and
+\texttt{exceptional\_example}. Only propositional extensionality,
+classical choice and quotient soundness occur among the standard
+axioms of the fourteen targets. The equivalence with Sondow's
+terminology is explanatory. The formal criterion uses~\eqref{exp}.
+
+\subsection*{Research process}
+Manas Agarwal set the research objective and directed this project.
+OpenAI Codex (GPT-6) selected the questions, searched the literature,
+developed the arguments, wrote the programs and Lean proofs, and
+drafted the manuscript. The game definitions, the proof of the
+universal lower bound, parts of the rational approximation argument
+and the first numerical program draw on~\cite{Gap}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Gap}
+M.~Agarwal (project director), \emph{The order of the gap in
+balanced bipartite slow coloring}, preprint and Lean formalization,
+2026. \href{https://github.com/lostden/slow-coloring-gap/releases/tag/v1.0.0}{Version 1.0.0}.
+
+\bibitem{MPW}
+T.~Mahoney, G.~J.~Puleo and D.~B.~West, Online sum-paintability:
+the slow-coloring game, \emph{Discrete Math.} \textbf{341} (2018),
+1084--1093. \href{https://doi.org/10.1016/j.disc.2018.01.001}{doi:10.1016/j.disc.2018.01.001}.
+Theorem numbers refer to the \href{https://dwest.web.illinois.edu/pubs/slowcol.pdf}{authors' manuscript}.
+
+\bibitem{Sondow}
+J.~Sondow, \emph{Irrationality measures, irrationality bases,
+and a theorem of Jarn\'ik}, 2004.
+\href{https://arxiv.org/abs/math/0406300}{arXiv:math/0406300}.
+
+\end{thebibliography}
+\end{document}

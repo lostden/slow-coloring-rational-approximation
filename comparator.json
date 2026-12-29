@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Slope.Results",
+  "theorem_names": [
+    "Slope.exists_score",
+    "Slope.recurrence",
+    "Slope.ray_value",
+    "Slope.floor_bound",
+    "Slope.criterion",
+    "Slope.strict_order",
+    "Slope.recurring",
+    "Slope.bounded_upper",
+    "Slope.unbounded_lower",
+    "Slope.rational_bounds",
+    "Slope.rational_ratio",
+    "Slope.twice",
+    "Slope.lower_sample",
+    "Slope.exceptional_example"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
